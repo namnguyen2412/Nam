@@ -1,146 +1,120 @@
-# MV "Biển Ru": one-shot, biến đổi mượt (prompt cho Flow Omni)
+# MV "Biển Ru": làm bằng Gemini (Veo), one-shot, không khớp miệng
 
-- **Kiểu quay:** ONE-SHOT, một cú máy liền mạch suốt 1:52, không cắt cảnh. Cảnh nọ chuyển sang cảnh kia bằng cách **biến hình vật thể** (cánh sen → bướm, trang sách → sóng, bọt nước → cá phát sáng, mặt trời → mặt trăng…)
-- **Thời lượng:** 8 đoạn × 15s, đoạn 8 cắt còn 7s → **1:52**
-- **Tỉ lệ:** 9:16 (giống ảnh gốc)
-- **Ảnh tham chiếu (Ingredients):** đưa cả 6 ảnh của cô gái vào để giữ mặt, tóc và trang sức
-- **Nối đoạn (quan trọng nhất):** đoạn sau **luôn bắt đầu bằng khung hình cuối của đoạn trước** (Extend / Frames to Video). Mỗi đoạn kết thúc đúng ở vật thể mà đoạn sau sẽ biến đổi, nên khi ghép sẽ không thấy chỗ nối.
-- **Khớp miệng:** nếu Flow Omni có ô audio / lip-sync thì bật cho các đoạn `[HÁT]`. Nếu không có, cứ dùng prompt như dưới (cô gái ngậm miệng hoặc ngân nhẹ) rồi ghép nhạc gốc.
-- **Âm thanh:** để *no music* cho nhạc gốc không bị lẫn.
+- **Công cụ:** app/web Gemini → chọn **Video (Veo)**
+- **Độ dài mỗi clip:** Gemini tạo clip **8 giây**, nên chia **14 clip × 8s = 1:52**, vừa khít bản gốc
+- **Tỉ lệ:** 9:16 (nếu Gemini cho chọn; nếu không thì để mặc định rồi crop trong CapCut)
+- **Không khớp miệng:** cô gái không hát, chỉ biểu cảm. Nhạc gốc ghép sau.
+- **Kiểu quay:** one-shot liền mạch, chuyển cảnh bằng biến hình vật thể
 
----
+## Cách nối các clip cho liền
 
-## Câu mô tả nhân vật (dán vào ĐẦU mọi prompt)
+1. **Clip 1:** đính kèm **ảnh 2** (cô gái chống cằm, mặt rõ nhất) làm ảnh tham chiếu nhân vật, rồi dán prompt Clip 1.
+2. **Từ clip 2 trở đi:** mở clip vừa tạo, **dừng ở khung hình cuối cùng → chụp màn hình**. Đính kèm ảnh đó vào prompt clip tiếp theo. Ảnh này vừa làm khung đầu, vừa giữ mặt cô gái.
+3. Nếu mặt bị lệch dần sau vài clip, đính kèm thêm ảnh 2 (nếu Gemini cho nhiều ảnh), hoặc tạo lại clip đó.
+4. Làm **tuần tự** từng clip. Clip nào xấu thì tạo lại ngay, đừng đi tiếp.
+5. **Ghép trong CapCut:**
+   - Xếp 14 clip theo thứ tự và cắt 1–2 frame trùng ở mỗi chỗ nối.
+   - Tắt tiếng clip AI rồi chèn nhạc "Biển Ru" bản gốc 1:52.
+   - Chỗ nào còn khựng thì bật *Optical flow*. Không dùng hiệu ứng mờ đen.
 
-```
-Same girl as reference images: long wavy platinum-blonde hair, soft violet-blue eyes, rosy cheeks,
-white lotus hair ornaments with gold filigree and hanging pearl strands, aqua teardrop earrings,
-turquoise bead necklace with a small lotus pendant. Outfit for the sea: a flowing sheer white-and-pale-pink
-áo dài style dress with gold lotus embroidery, a light translucent veil, a woven straw sun hat.
-Dreamy ethereal fantasy style, soft glow, highly detailed, cinematic, consistent face.
-```
-
-## Câu kết thúc (dán vào CUỐI mọi prompt)
-
-```
-ONE CONTINUOUS SHOT, single unbroken camera move, no cuts, no scene change, no fade to black.
-All transitions are seamless morphing transformations of objects. Smooth fluid motion, 15 seconds,
-no text, no subtitles, no music, ambient sound only, lips closed or softly humming, no talking.
-```
+Mọi prompt đã kèm sẵn mô tả nhân vật và câu "one-shot", chỉ cần copy nguyên khối.
 
 ---
 
-## ĐOẠN 1 (0:00 – 0:15): Cánh sen → biển → cô gái đọc sách
-**Mở bằng:** cận macro một cánh sen trên mặt nước · **Kết bằng:** máy đẩy sát vào hình bướm vẽ trên trang sách
-**Cảm xúc:** bình yên, mỉm cười nhẹ
-
+### Clip 1 (0:00 – 0:08): Cánh sen → biển xanh
 ```
-Opens on an extreme macro of a single pink lotus petal floating on sparkling turquoise water.
-The camera continuously pulls back and rises, revealing a calm sea, bright blue sky, big fluffy white clouds
-and warm golden sunlight. The petal drifts against a small wooden boat decorated with lotus flowers,
-where the girl sits reading an old book. The camera glides around her in one smooth arc, wind lifting her
-hair and veil, white butterflies fluttering. She turns a page and smiles softly. The camera ends pushing
-slowly over her shoulder into the open page, framing a delicate ink drawing of a butterfly.
+Use the girl in the attached image as the main character (same face, long wavy platinum-blonde hair, violet-blue eyes, white lotus and pearl hair ornaments, aqua teardrop earrings, turquoise bead necklace). She wears a flowing sheer white-and-pale-pink áo dài style dress with gold lotus embroidery, a light veil and a straw sun hat.
+Extreme macro of one pink lotus petal floating on sparkling turquoise water. The camera smoothly pulls back and rises, revealing a calm blue sea, bright blue sky, fluffy white clouds, warm golden sunlight, and a small wooden boat decorated with lotus flowers where the girl sits reading an old book.
+One continuous camera move, no cuts, dreamy ethereal fantasy style, no text, no music, soft ocean ambience only.
 ```
 
-## ĐOẠN 2 (0:15 – 0:30): Bướm vẽ hóa bướm thật → buồn ngủ
-**Mở bằng:** hình bướm vẽ trên trang sách · **Kết bằng:** cận đôi mắt cô gái từ từ khép lại
-**Cảm xúc:** ngạc nhiên → thích thú → lim dim
-
+### Clip 2 (0:08 – 0:16): Đọc sách, bướm bay
 ```
-Starts on the ink butterfly drawing on the book page. The drawing glows and seamlessly morphs into a real
-glowing white butterfly that peels off the paper and flies up. The camera follows it in one continuous move
-up to the girl's face: her eyes widen in delight, she smiles and lets it land on her fingertip.
-The butterfly flutters away into the sunlight; she watches it, then her eyelids grow heavy and she yawns softly.
-The camera slowly pushes into an extreme close-up of her eyes gently closing, long lashes, golden light.
-```
-`[HÁT]` nếu có khớp miệng: thay câu "she yawns softly" bằng *"she sings softly to the butterfly"*.
-
-## ĐOẠN 3 (0:30 – 0:45): Úp sách lên mặt → trang sách hóa sóng
-**Mở bằng:** cận mắt đang nhắm · **Kết bằng:** máy lao xuống mặt nước đang phát sáng
-**Cảm xúc:** thư thái, chìm vào giấc ngủ
-
-```
-Starts on an extreme close-up of her closed eyes. The camera pulls back as she lies down on lotus cushions
-in the gently rocking boat and places the open book over her face, hands resting on her chest.
-The camera rises above the boat in one unbroken move. The book's pages flutter in the wind and their
-ink lines flow out and morph into real rippling waves spreading across the sea. The water begins to glow
-soft blue and the reflected clouds swirl. The camera tilts down and dives straight toward the glowing surface.
+Continue seamlessly from the attached image (first frame), same girl, same outfit.
+The camera slowly orbits around the girl reading on the wooden boat; wind lifts her hair and veil, white butterflies flutter around her, golden sunlight on the sea. She turns a page and smiles softly. The camera ends pushing over her shoulder into the open page, framing an ink drawing of a butterfly.
+One continuous camera move, no cuts, dreamy ethereal style, no text, no music.
 ```
 
-## ĐOẠN 4 (0:45 – 1:00): Xuyên qua mặt nước vào thế giới mơ
-**Mở bằng:** mặt nước phát sáng sát máy · **Kết bằng:** bông sen dưới chân nở to, nuốt khung hình
-**Cảm xúc:** ngỡ ngàng, mắt mở to
-
+### Clip 3 (0:16 – 0:24): Bướm vẽ hóa bướm thật
 ```
-Starts at the glowing water surface. The camera passes through it seamlessly, the surface turns into a mirror,
-and the world flips into a magical dream sea under a pastel pink and lavender sky with luminous white clouds.
-A swirl of lotus petals spins together and morphs into the girl standing barefoot on the calm water.
-She walks forward in wonder, lips parted, eyes sparkling; every step blooms a glowing pink lotus.
-Her veil floats weightlessly, glowing butterflies follow. The camera tracks down to her feet as a giant lotus
-opens beneath her and she sinks gently through its glowing center, the camera following her down.
+Continue seamlessly from the attached image (first frame), same girl, same outfit.
+The ink butterfly drawing on the book page glows and slowly morphs into a real glowing white butterfly that peels off the paper and flies up. The camera follows it up to the girl's face; her eyes widen with delight, she smiles and the butterfly lands on her fingertip.
+One continuous camera move, smooth morph transition, no cuts, no text, no music.
 ```
 
-## ĐOẠN 5 (1:00 – 1:15): Đáy biển phát sáng, chạm tay vào bức tường nước
-**Mở bằng:** chìm qua lõi bông sen · **Kết bằng:** bức tường nước vỡ thành vô số bọt sáng bay lên
-**Cảm xúc:** xúc động, rưng rưng (giống ảnh 1)
-
+### Clip 4 (0:24 – 0:32): Buồn ngủ
 ```
-Continues sinking through the lotus center into a luminous underwater dream world, light rays from above.
-Rising bubbles morph into tiny silver fish made of light; the trailing edges of her veil transform into
-glowing jellyfish that drift beside her. Her hair floats beautifully. She reaches a shimmering swirling wall
-of blue water light and presses her palm against it; a faint glowing hand meets hers from the other side.
-Her eyes fill with gentle tears, a hopeful emotional smile. The wall shatters softly into thousands of
-glowing bubbles that rush upward, and the camera rises with them.
-```
-`[HÁT]` đoạn hợp để hát cao trào.
-
-## ĐOẠN 6 (1:15 – 1:30): Bọt nước hóa hoa và bướm, múa trên sóng
-**Mở bằng:** bọt sáng bay lên · **Kết bằng:** tà váy xoay kín khung hình, màu chuyển xanh đêm
-**Cảm xúc:** cười rạng rỡ, tự do (giống ảnh 3)
-
-```
-Starts with glowing bubbles rushing upward; as they break the surface they morph into pink lotus petals
-and white butterflies spiraling into a golden sunset sky with sunlit clouds. The girl rises from the sea
-in the center of the spiral and dances joyfully on the gentle waves, spinning and laughing brightly,
-her sheer dress and veil swirling like ribbons, dolphins leaping far away, sparkling sea spray.
-One continuous orbiting camera move. At the end she spins close to the lens and her swirling dress
-fills the whole frame, its colors flowing from gold into deep night blue.
+Continue seamlessly from the attached image (first frame), same girl, same outfit.
+The butterfly flutters away into the sunlight and she watches it go. Her eyelids grow heavy, she yawns softly behind her hand, the boat rocks gently on small waves. The camera slowly pushes into an extreme close-up of her eyes gently closing, long lashes, warm golden light.
+One continuous camera move, no cuts, no text, no music.
 ```
 
-## ĐOẠN 7 (1:30 – 1:45): Tà váy hóa bầu trời đêm, mặt trời hóa mặt trăng
-**Mở bằng:** tà váy xanh đêm kín khung · **Kết bằng:** bướm tan thành ánh sáng trắng phủ kín khung hình
-**Cảm xúc:** dịu dàng, tiếc nuối (giống ảnh 4)
-
+### Clip 5 (0:32 – 0:40): Úp sách lên mặt
 ```
-Starts with swirling night-blue fabric filling the frame; it unfolds and morphs into a starry night sky
-over a calm glowing sea full of floating lotus flowers, and the setting sun transforms into a huge full moon.
-The camera drifts down in one move to the girl kneeling on a large lotus leaf on the water. She reaches out
-one finger and a glowing butterfly lands on it; she gazes at it with tender, slightly wistful eyes and softly
-closes her eyes. The butterfly dissolves into sparkles that grow brighter and brighter until soft white light
-fills the entire frame.
+Continue seamlessly from the attached image (first frame), same girl, same outfit.
+The camera pulls back from her closed eyes as she lies down on lotus cushions in the boat and places the open book over her face, hands resting on her chest, straw hat beside her. The camera rises slowly above the boat floating on the sparkling blue sea under white clouds.
+One continuous camera move, no cuts, peaceful, no text, no music.
 ```
 
-## ĐOẠN 8 (1:45 – 1:52, tạo 15s rồi cắt còn 7s): Ánh sáng trắng hóa nắng qua trang sách, tỉnh dậy
-**Mở bằng:** ánh sáng trắng · **Kết bằng:** cảnh rộng từ trên cao, lặp lại cảnh mở đầu
-**Cảm xúc:** ngơ ngác → hạnh phúc
-
+### Clip 6 (0:40 – 0:48): Trang sách hóa sóng, nước phát sáng
 ```
-Starts in soft white light that morphs into warm sunlight shining through the pages of the book on her face.
-Back in reality, blue sea, white clouds, golden afternoon sun. She lifts the book from her face and blinks
-sleepily, then notices a glowing pink lotus petal and a tiny seashell resting on the open page.
-She smiles happily and hugs the book to her chest. A white butterfly flies off toward the horizon while the
-camera rises and pulls back in one smooth move into a wide aerial shot of the lone boat on the sparkling sea,
-a single lotus petal floating beside it, mirroring the opening shot.
+Continue seamlessly from the attached image (first frame), top view of the boat on the sea.
+The pages of the book on her face flutter in the wind; their ink lines flow out of the paper and morph into real rippling waves spreading across the sea. The water starts glowing soft magical blue and the reflected clouds swirl. The camera tilts down and dives toward the glowing water surface.
+One continuous camera move, smooth morph transition, no cuts, no text, no music.
 ```
 
----
+### Clip 7 (0:48 – 0:56): Xuyên mặt nước vào giấc mơ
+```
+Continue seamlessly from the attached image (first frame).
+The camera passes through the glowing water surface, which turns into a mirror, into a magical dream sea under a pastel pink and lavender sky with luminous white clouds. A swirl of lotus petals spins together and morphs into the girl (same face, same outfit, barefoot) standing on the calm water, looking around in wonder, eyes wide and sparkling.
+One continuous camera move, smooth morph transition, no cuts, no text, no music.
+```
 
-## Mẹo cho one-shot mượt
+### Clip 8 (0:56 – 1:04): Đi trên mặt biển, sen nở dưới chân
+```
+Continue seamlessly from the attached image (first frame), same girl, same outfit.
+She walks slowly on the water in wonder; every step blooms a glowing pink lotus. Her veil floats weightlessly, glowing butterflies follow her. The camera tracks down to her feet as a giant lotus opens beneath her and she sinks gently through its glowing center, the camera following her down.
+One continuous camera move, no cuts, dreamy, no text, no music.
+```
 
-1. **Làm tuần tự, không làm song song.** Tạo xong đoạn 1, chọn bản đẹp nhất rồi mới Extend sang đoạn 2. Nếu một đoạn hỏng thì chỉ làm lại từ đoạn đó trở đi.
-2. **Khung đầu phải trùng khung cuối.** Nếu Flow tự đổi góc máy ở đầu đoạn mới, thêm *"continue exactly from the first frame, same camera position"*.
-3. **Nếu biến hình bị giật:** thêm *"slow gradual morph over 2 seconds"*, hoặc giảm số vật thể biến đổi trong đoạn đó.
-4. **Chỗ nối khi ghép CapCut:** cắt bỏ khung trùng giữa hai đoạn (thường 1–2 frame). Nếu vẫn thấy khựng thì thêm *Smooth / Optical flow* 4–6 frame, **không dùng** chuyển cảnh mờ đen hay trắng.
-5. **Ghép nhạc gốc 1:52** và căn cho cao trào rơi vào đoạn 5–6.
-6. Gửi lời bài hát kèm mốc thời gian, mình sẽ chỉnh từng phép biến hình cho trúng lời.
+### Clip 9 (1:04 – 1:12): Thế giới dưới nước phát sáng
+```
+Continue seamlessly from the attached image (first frame), same girl, same outfit.
+She floats down into a luminous underwater dream world with light rays from above. Rising bubbles morph into tiny silver fish made of light; the trailing edges of her veil transform into glowing jellyfish drifting beside her. Her hair floats beautifully; she smiles in quiet amazement.
+One continuous camera move, smooth morph transitions, no cuts, no text, no music.
+```
+
+### Clip 10 (1:12 – 1:20): Chạm tay vào bức tường nước
+```
+Continue seamlessly from the attached image (first frame), same girl, same outfit, underwater dream world.
+She reaches a shimmering swirling wall of blue water light and presses her palm against it; a faint glowing hand meets hers from the other side. Her eyes fill with gentle tears, a hopeful emotional smile. The wall softly shatters into thousands of glowing bubbles rushing upward, and the camera rises with them.
+One continuous camera move, no cuts, no text, no music.
+```
+
+### Clip 11 (1:20 – 1:28): Bọt nước hóa hoa và bướm
+```
+Continue seamlessly from the attached image (first frame).
+The glowing bubbles break the sea surface and morph into pink lotus petals and white butterflies spiraling into a golden sunset sky with sunlit clouds. The girl (same face, same outfit) rises from the sea in the center of the spiral and lands lightly on the waves, laughing brightly.
+One continuous camera move, smooth morph transition, no cuts, no text, no music.
+```
+
+### Clip 12 (1:28 – 1:36): Múa trên sóng
+```
+Continue seamlessly from the attached image (first frame), same girl, same outfit.
+She dances joyfully on gentle waves at golden sunset, spinning and laughing, her sheer dress and veil swirling like ribbons, petals and butterflies around her, dolphins leaping far away. The camera orbits her; at the end she spins close to the lens and her swirling dress fills the whole frame, its colors flowing from gold into deep night blue.
+One continuous camera move, no cuts, no text, no music.
+```
+
+### Clip 13 (1:36 – 1:44): Đêm trăng, bướm trên ngón tay
+```
+Continue seamlessly from the attached image (first frame).
+The swirling night-blue fabric unfolds and morphs into a starry night sky over a calm glowing sea full of floating lotus flowers; the setting sun transforms into a huge full moon. The camera drifts down to the girl (same face, same outfit) kneeling on a large lotus leaf; a glowing butterfly lands on her finger, she gazes at it tenderly, then it dissolves into sparkles that grow until soft white light fills the frame.
+One continuous camera move, smooth morph transitions, no cuts, no text, no music.
+```
+
+### Clip 14 (1:44 – 1:52): Tỉnh dậy trên thuyền
+```
+Continue seamlessly from the attached image (first frame).
+The soft white light morphs into warm sunlight shining through the pages of the book on the girl's face (same face, same outfit). Back on the wooden boat on the blue sea under white clouds, she lifts the book, blinks sleepily, finds a glowing pink lotus petal on the open page and smiles happily, hugging the book to her chest. The camera rises into a wide aerial shot of the lone boat, a single lotus petal floating beside it.
+One continuous camera move, no cuts, no text, no music.
+```
