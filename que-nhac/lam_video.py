@@ -455,8 +455,8 @@ def worker_ngu(args):
         setup(qjson, idx, W, H_)
     S["dur"] = adur
     p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                          "-s", f"{W}x{H_}", "-r", str(FPS), "-i", "-", "-c:v", "libx264",
-                          "-preset", "medium", "-crf", "25", "-pix_fmt", "yuv420p", "-g", str(FPS * 4), out],
+                          "-s", f"{W}x{H_}", "-r", str(FPS), "-i", "-", "-vf", "hqdn3d=5:4:8:6", "-c:v", "libx264",
+                          "-preset", "medium", "-crf", "28", "-pix_fmt", "yuv420p", "-g", str(FPS * 4), out],
                          stdin=subprocess.PIPE)
     for fa, fb, w, g in specs:
         img = np.frombuffer(frame(fa), np.uint8).astype(np.float32)
