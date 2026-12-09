@@ -21,6 +21,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from gieo_que_lam_nhac import TRI_IMAGE
 import gieo_que_hoa_tau as H
+from ten_que_en import EN, TRI_EN
+
+LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "nanvau", "brand", "logo_ngang.png")
 
 FPS = 30
 FONT_B = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
@@ -102,17 +105,32 @@ def setup(qjson, idx, W, H_):
     sub = f"{TRI_IMAGE[m['upper']]} trên · {TRI_IMAGE[m['lower']]} dưới"
     if info["moving"]:
         sub += f"  →  quẻ biến {c['name']}"
+    en = f"Hexagram {m['num']} · {EN[m['num']]} · {TRI_EN[m['upper']]} over {TRI_EN[m['lower']]}"
     S["title"] = text_layer(W, H_, [(m["name"], fb, yb, (255, 246, 225, 255)),
-                                    (sub, fr, yb + int(scale * 0.11), (210, 236, 245, 235))])
+                                    (en, fr, yb + int(scale * 0.11), (232, 194, 122, 240)),
+                                    (sub, fs, yb + int(scale * 0.165), (210, 236, 245, 220))])
     S["end"] = text_layer(W, H_, [(m["name"], fb, yb, (255, 246, 225, 255)),
                                   ("Như nước ở chỗ thấp, mọi dòng tự chảy về", fr,
-                                   yb + int(scale * 0.11), (225, 240, 245, 235))])
+                                   yb + int(scale * 0.11), (225, 240, 245, 235)),
+                                  ("Like water, it finds the low place · NANVAU", fs,
+                                   yb + int(scale * 0.165), (232, 194, 122, 230))])
     S["labels"] = {}
     for name, a, b in info["sections"]:
         role = ROLE_OF.get(name)
         if role:
             S["labels"][name] = text_layer(W, H_, [("♪ " + info["inst"][role][0], fs,
                                                     int(H_ * 0.90), (235, 245, 250, 230))])
+    # logo NANVAU ở góc dưới phải
+    wm = np.zeros((H_, W, 4), np.float32)
+    if os.path.exists(LOGO):
+        lg = Image.open(LOGO)
+        lh = int(scale * 0.065)
+        lg = lg.resize((int(lg.width * lh / lg.height), lh), Image.LANCZOS)
+        mg = int(scale * 0.035)
+        x0, y0 = W - lg.width - mg, H_ - lh - mg
+        wm[y0:y0 + lh, x0:x0 + lg.width] = np.asarray(lg).astype(np.float32) / 255
+        wm[..., 3] *= 0.75
+    S["wm"] = wm
     # các lớp cố định
     yy, xx = np.mgrid[0:H_, 0:W].astype(np.float32)
     S["grad"] = (yy / H_)[..., None]
@@ -256,6 +274,8 @@ def frame(fi):
     img = img * (1 - fa[..., 3:4]) + fa[..., :3] * 255 * fa[..., 3:4]
 
     img *= S["vign"]
+    wa = S["wm"][..., 3:4]
+    img = img * (1 - wa) + S["wm"][..., :3] * 255 * wa
     fade = min(1.0, t / 1.5, max(0.0, (S["dur"] - t) / 3.0))
     img *= fade
     return np.clip(img, 0, 255).astype(np.uint8).tobytes()

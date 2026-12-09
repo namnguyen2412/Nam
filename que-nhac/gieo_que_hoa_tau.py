@@ -155,10 +155,11 @@ def compose(lines, seed):
         for b in range(bars):
             _, tri = chord(b, shift)
             for half in (0, 1):
-                cands = [p - 12 + 12 * k for p in tri for k in (0, 1) if low <= p - 12 + 12 * k <= low + 16]
+                pcs = {p % 12 for p in tri}
+                cands = [q for q in range(low, low + 17) if q % 12 in pcs]
                 prev = counter_prev[0] if counter_prev[0] is not None else cands[len(cands) // 2]
                 p = min(cands, key=lambda c: (abs(c - prev), rng.random()))
-                if half == 1 and p == prev:
+                if half == 1 and p == prev and len(cands) > 1:
                     p = sorted(cands, key=lambda c: abs(c - prev))[1]
                 counter_prev[0] = p
                 N(COUNTER, t0 + b * bar + half * 4 * e8, 4 * e8 * 0.98, p, vel)
