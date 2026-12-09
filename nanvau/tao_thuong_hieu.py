@@ -4,8 +4,8 @@
 Tạo ra (trong thư mục brand/):
   logo_mark.png           biểu tượng: vòng vàng + quẻ Địa Sơn Khiêm + làn nước (nền trong suốt)
   logo_ngang.png          biểu tượng + chữ NANVAU · I CHING MUSIC (nền trong suốt)
-  logo_chan_dung.png      logo tròn có chân dung anh Nam (tông màu thương hiệu)
-  logo_chan_dung_mau.png  logo tròn có chân dung, giữ màu ảnh gốc
+  logo_chan_dung.png      logo tròn có chân dung anh Nam (màu tự nhiên, nền núi và nước)
+  logo_chan_dung_tong_xanh.png  bản tông xanh–kem
   avatar_youtube.png      800x800, ảnh đại diện kênh
   banner_youtube.png      2560x1440, ảnh bìa kênh (chữ nằm trong vùng an toàn 1546x423)
   watermark_youtube.png   150x150, hình mờ thương hiệu cho YouTube Studio
@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "brand")
-CUTOUT = os.path.join(HERE, "src", "cutout.png")
+CUTOUT = os.path.join(HERE, "src", "cutout_2.png")   # ảnh thái cực quyền bên hồ
 
 INK = (11, 30, 45)
 DEEP = (8, 52, 66)
@@ -174,37 +174,50 @@ def load_cutout():
     import cv2
     cut = Image.open(CUTOUT)
     rgb = np.asarray(cut.convert("RGB"))
-    rgb = cv2.bilateralFilter(rgb, 9, 38, 9)
-    rgb = cv2.bilateralFilter(rgb, 7, 25, 7)
-    blur = cv2.GaussianBlur(rgb, (0, 0), 2.0)
-    rgb = cv2.addWeighted(rgb, 1.35, blur, -0.35, 0)
+    rgb = cv2.bilateralFilter(rgb, 5, 18, 5)
+    blur = cv2.GaussianBlur(rgb, (0, 0), 1.5)
+    rgb = cv2.addWeighted(rgb, 1.25, blur, -0.25, 0)
     img = Image.fromarray(rgb).convert("RGBA")
     img.putalpha(cut.getchannel("A"))
     return img
 
 
-def portrait_badge(size, colored=False):
+def portrait_badge(size, colored=True):
     S = 2048
     img = radial(S, (24, 96, 108), INK)
     d = ImageDraw.Draw(img)
-    # gợn nước mờ phía dưới
-    for k in range(6):
-        ry = S * (0.70 + k * 0.045)
-        rx = S * (0.18 + k * 0.07)
-        d.ellipse([S / 2 - rx, ry - rx * 0.12, S / 2 + rx, ry + rx * 0.12], outline=(140, 210, 220, 40), width=4)
-    # quẻ Khiêm mờ phía sau đầu
+    # dãy núi xa (quẻ Khiêm: núi ở dưới đất) và mặt nước
     lay = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    hexagram(ImageDraw.Draw(lay), S / 2, S * 0.36, S * 0.50, KHIEM, (245, 238, 220, 16), gold_line=None)
+    ld = ImageDraw.Draw(lay)
+    for k, (base, amp, col) in enumerate([(0.58, 0.10, (60, 140, 150, 70)), (0.64, 0.08, (20, 90, 104, 120))]):
+        pts = [(0, S)]
+        for i in range(0, 101):
+            x = S * i / 100
+            y = S * base - S * amp * (0.6 * math.sin(i / 100 * math.pi * (1.3 + k)) ** 2
+                                      + 0.4 * math.sin(i / 100 * math.pi * (3.1 + k) + k) ** 2)
+            pts.append((x, y))
+        pts.append((S, S))
+        ld.polygon(pts, fill=col)
+    ld.rectangle([0, S * 0.70, S, S], fill=(8, 58, 72, 200))
+    for k in range(7):
+        ry = S * (0.73 + k * 0.035)
+        rx = S * (0.20 + k * 0.06)
+        ld.ellipse([S / 2 - rx, ry - rx * 0.10, S / 2 + rx, ry + rx * 0.10], outline=(160, 220, 228, 45), width=4)
     img.alpha_composite(lay)
+    # mặt trời vàng nhạt sau lưng
+    sun = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(sun).ellipse([S * 0.22, S * 0.12, S * 0.78, S * 0.68], fill=GOLD + (60,))
+    img.alpha_composite(sun.filter(ImageFilter.GaussianBlur(S * 0.06)))
     cut = load_cutout()
     cut = warm(cut) if colored else duotone(cut)
-    ps = int(S * 0.80)
+    ps = int(S * 0.95)
     cut = cut.resize((ps, ps), Image.LANCZOS)
+    px, py = int(S * 0.063), int(S * 0.143)
     shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     sh = cut.getchannel("A").point(lambda v: v * 0.55)
-    shadow.paste(Image.new("RGBA", cut.size, (0, 0, 0, 255)), (int(S * 0.10) + 18, int(S * 0.20) + 18), sh)
+    shadow.paste(Image.new("RGBA", cut.size, (0, 0, 0, 255)), (px + 18, py + 18), sh)
     img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(24)))
-    img.alpha_composite(cut, (int(S * 0.10), int(S * 0.20)))
+    img.alpha_composite(cut, (px, py))
     # vòng chữ
     band = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     bd = ImageDraw.Draw(band)
@@ -310,8 +323,8 @@ def main():
     ng.save(os.path.join(OUT, "logo_ngang.png"))
     b = portrait_badge(1024)
     b.save(os.path.join(OUT, "logo_chan_dung.png"))
-    bc = portrait_badge(1024, colored=True)
-    bc.save(os.path.join(OUT, "logo_chan_dung_mau.png"))
+    bc = portrait_badge(1024, colored=False)
+    bc.save(os.path.join(OUT, "logo_chan_dung_tong_xanh.png"))
     av = Image.new("RGB", (800, 800), INK)
     av.paste(b.resize((800, 800), Image.LANCZOS), (0, 0), b.resize((800, 800), Image.LANCZOS))
     av.save(os.path.join(OUT, "avatar_youtube.png"))

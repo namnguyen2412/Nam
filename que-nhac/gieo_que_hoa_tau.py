@@ -50,6 +50,26 @@ FAMILY = {
     "Khôn": {"lead": ("Đàn t'rưng", 12, 55, False), "counter": ("Bassoon", 70, 43, False),
              "sparkle": ("Ocarina", 79, 67, False), "pad": ("Pad đất", 88, 48, False)},
 }
+# Bản cổ phong: nhạc cụ xưa (tên Việt gần nhất với tiếng nhạc cụ có trong bộ âm thanh GM)
+FAMILY_CO = {
+    "Càn":  {"lead": ("Đàn tam thập lục", 15, 55, False), "counter": ("Kèn bầu", 111, 55, True),
+             "sparkle": ("Chuông nhỏ", 112, 67, False), "pad": ("Hợp xướng", 52, 48, False)},
+    "Đoài": {"lead": ("Sáo trúc", 73, 62, False), "counter": ("Đàn nguyệt", 106, 50, True),
+             "sparkle": ("Đàn t'rưng", 12, 64, False), "pad": ("Pad ấm", 89, 48, False)},
+    "Ly":   {"lead": ("Đàn nguyệt", 106, 52, True), "counter": ("Tiêu (sáo dọc)", 77, 55, True),
+             "sparkle": ("Chuông ống", 14, 62, False), "pad": ("Dàn dây", 48, 48, False)},
+    "Chấn": {"lead": ("Đàn tranh", 107, 55, True), "counter": ("Đàn nhị", 110, 55, True),
+             "sparkle": ("Mõ gỗ", 115, 64, False), "pad": ("Dàn dây chậm", 49, 48, False)},
+    "Tốn":  {"lead": ("Sáo bè", 75, 62, False), "counter": ("Đàn tam thập lục", 15, 50, False),
+             "sparkle": ("Chuông gió", 112, 72, False), "pad": ("Pad hào quang", 94, 48, False)},
+    "Khảm": {"lead": ("Đàn nhị", 110, 58, True), "counter": ("Tiêu (sáo dọc)", 77, 52, True),
+             "sparkle": ("Đàn t'rưng", 12, 60, False), "pad": ("Dàn dây chậm", 49, 48, False)},
+    "Cấn":  {"lead": ("Tiêu (sáo dọc)", 77, 57, True), "counter": ("Đàn nguyệt", 106, 48, True),
+             "sparkle": ("Chuông ống", 14, 60, False), "pad": ("Hợp xướng ngân", 53, 48, False)},
+    "Khôn": {"lead": ("Đàn t'rưng", 12, 55, False), "counter": ("Kèn bầu", 111, 52, True),
+             "sparkle": ("Mõ gỗ", 115, 60, False), "pad": ("Pad đất", 88, 48, False)},
+}
+TAIKO = 14
 # kênh MIDI
 VERSE, HOOK, PIANO, GTR, BASS, STR, COLOR, COUNTER, SPARK = 0, 1, 2, 3, 4, 5, 6, 7, 8
 DRUM, PAD, BOWL, NATURE, HARP = 9, 10, 11, 12, 13
@@ -91,20 +111,22 @@ def six_trigrams(main, changed):
     }
 
 
-def pick(tri, role, used):
+def pick(tri, role, used, fam=None):
     """Lấy nhạc cụ của quái cho vai; trùng thì lấy của quái kế tiếp."""
+    fam = fam or FAMILY
     fam_role = "lead" if role in ("lead", "hook", "color") else role
     i = ORDER.index(tri)
     for k in range(8):
-        name, prog, low, bend = FAMILY[ORDER[(i + k) % 8]][fam_role]
+        name, prog, low, bend = fam[ORDER[(i + k) % 8]][fam_role]
         if prog in used or (prog in (0, 24) and fam_role != "lead"):
             continue
         used.add(prog)
         return name, prog, low, bend, ORDER[(i + k) % 8]
-    return FAMILY[tri][fam_role] + (tri,)
+    return fam[tri][fam_role] + (tri,)
 
 
-def compose(lines, seed):
+def compose(lines, seed, style="hoa_tau"):
+    co = style == "co_phong"
     rng = np.random.default_rng(seed)
     main, changed, moving = read_cast(lines)
     mode_name, scale, chords = MAJOR if main["lower"] in YANG_TRI else MINOR
@@ -117,9 +139,18 @@ def compose(lines, seed):
 
     tris = six_trigrams(main, changed)
     used = {32, 46, 14, 48, 123}         # bass, đàn hạc, chuông, dây đệm, tiếng chim: luôn có
+    if co:
+        used = {32, 14, 123}
     inst = {}
     for role in ("hook", "lead", "counter", "sparkle", "color", "pad"):
-        inst[role] = pick(tris[role], role, used)
+        inst[role] = pick(tris[role], role, used, FAMILY_CO if co else FAMILY)
+    role_progs = {inst[r][1] for r in inst}
+    if co:   # đệm: tam thập lục, đàn nguyệt, đàn tranh rải
+        comp1 = next((p for p in (15, 107, 46, 24) if p not in role_progs), 46)
+        comp2 = next((p for p in (106, 107, 46, 24) if p not in role_progs | {comp1}), 24)
+        gliss = next((p for p in (107, 46, 15, 24) if p not in role_progs | {comp1, comp2}), 107)
+    else:
+        comp1, comp2, gliss = 0, 25 if 24 in (inst["lead"][1], inst["hook"][1]) else 24, 46
     vlow, vbend = inst["lead"][2], inst["lead"][3]
     hlow, hbend = inst["hook"][2], inst["hook"][3]
 
@@ -193,6 +224,19 @@ def compose(lines, seed):
             N(NATURE, t0 + rng.uniform(0, span), rng.uniform(0.3, 0.9), int(rng.integers(72, 84)), 45)
 
     def drums(tb, level, fill=False):
+        if co:   # phách, mõ, trống chùa
+            for s_, v in ((0, 80), (3, 66), (6, 72)):
+                N(DRUM, tb + s_ * e8, e8, 75, v * level)              # phách
+            for s_ in range(8):
+                N(DRUM, tb + s_ * e8, e8 / 2, 76 if s_ % 2 else 77, (40 if s_ % 2 else 52) * level)   # mõ
+            N(DRUM, tb, e8 * 2, 41, 70 * level)                       # trống
+            if level >= 0.9:
+                N(TAIKO, tb, bar, root + 12, 72)                       # trống chùa
+                N(DRUM, tb + 4 * e8, e8 * 2, 43, 55)
+            if fill:
+                for k, p in enumerate((45, 43, 41, 41)):
+                    N(DRUM, tb + (4 + k) * e8, e8, p, 70)
+            return
         if level >= 0.9:   # điệp khúc: trống đầy đủ
             for s in (0, 3, 6):
                 N(DRUM, tb + s * e8, e8, 36, 92)
@@ -270,7 +314,7 @@ def compose(lines, seed):
         elif name.startswith("chorus"):
             backing(t, bars, shift, "full")
             if name == "chorus3":
-                N(DRUM, t, 2.0, 49, 85)
+                N(DRUM, t, 2.0, 52 if co else 49, 85)
                 for b in range(bars):
                     for p in chord(b, shift)[1]:
                         N(PAD, t + b * bar, bar, p, 58)
@@ -300,12 +344,20 @@ def compose(lines, seed):
         N(PIANO, t, 5.0, p, 64)
     bowl(t, shift_end, 75)
 
-    programs = {VERSE: inst["lead"][1], HOOK: inst["hook"][1], PIANO: 0, GTR: 25 if 24 in (inst['lead'][1], inst['hook'][1]) else 24, BASS: 32, STR: 48,
+    programs = {VERSE: inst["lead"][1], HOOK: inst["hook"][1], PIANO: comp1, GTR: comp2, BASS: 32, STR: 48,
                 COLOR: inst["color"][1], COUNTER: inst["counter"][1], SPARK: inst["sparkle"][1],
-                PAD: inst["pad"][1], BOWL: 14, NATURE: 123, HARP: 46}
+                PAD: inst["pad"][1], BOWL: 14, NATURE: 123, HARP: gliss}
     volumes = {VERSE: 112, HOOK: 127, PIANO: 72, GTR: 60, BASS: 98, STR: 50, COLOR: 92,
                COUNTER: 78, SPARK: 72, PAD: 62, BOWL: 70, NATURE: 50, HARP: 78, DRUM: 88}
-    info = dict(main=main, changed=changed, moving=moving, bpm=bpm, mode=mode_name,
+    if co:
+        programs[TAIKO] = 116
+        volumes.update({BASS: 78, STR: 44, PIANO: 80, GTR: 74, TAIKO: 90, DRUM: 92})
+    names = {15: "đàn tam thập lục", 107: "đàn tranh", 46: "đàn hạc", 106: "đàn nguyệt", 105: "đàn banjo",
+             24: "guitar nylon", 25: "guitar thép", 0: "piano"}
+    accomp = (f"{names[comp1].capitalize()}, {names[comp2]}, {names[gliss]} rải, bass, dàn dây, chuông chùa, "
+              "phách, mõ, trống chùa, chũm chọe, tiếng chim, tiếng nước" if co else
+              "Piano, guitar, bass, dàn dây, đàn hạc, chuông xoay, bộ gõ tay, trống, tiếng sóng, tiếng chim")
+    info = dict(style=style, accomp=accomp, main=main, changed=changed, moving=moving, bpm=bpm, mode=mode_name,
                 inst=inst, tris=tris, seconds=t + 6, sections=marks, bar=bar)
     return song, programs, volumes, info
 
@@ -331,16 +383,15 @@ def song_log(s, lines, info, fn):
         q = info["tris"][role]
         note = f" → trùng nên lấy của {from_tri}" if from_tri != q else ""
         log.append(f"| {vn} | {src}: {q} ({TRI_IMAGE[q]}){note} | {name} |")
-    log += ["| Đệm | luôn có | Piano, guitar nylon, bass, dàn dây, đàn hạc, chuông xoay, "
-        "bộ gõ tay, trống, tiếng sóng, tiếng chim |", "",
+    log += [f"| Đệm | luôn có | {info.get('accomp', '')} |", "",
         "- Cấu trúc: dạo đầu · lời · điệp khúc · lời (thêm bè phụ) · điệp khúc (thêm lấp lánh)"
         " · lắng · điệp khúc cuối · kết",
         f"- Tệp: `{fn}`", ""]
     return log
 
 
-def make(lines, seed, path):
-    song, programs, volumes, info = compose(lines, seed)
+def make(lines, seed, path, style="hoa_tau"):
+    song, programs, volumes, info = compose(lines, seed, style)
     render(song, programs, volumes, seed, path)
     return info
 
