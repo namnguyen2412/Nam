@@ -265,12 +265,12 @@ if __name__ == "__main__":
         out = args[0] if args else f"ngu_{now:%Y-%m-%d_%H%M}"
         os.makedirs(out, exist_ok=True)
         from ten_que_en import TIEN_THIEN
-        lines = cast()
+        lines, _ = cast()
         main, _, _ = read_cast(lines)
         count = max(1, TIEN_THIEN[main["upper"]] // 3)   # nhạc ngủ dài: số bài = số Tiên Thiên chia 3
         rec = {"time": now.isoformat(timespec="minutes"), "count_lines": lines, "style": "ngu", "songs": []}
         for s in range(count):
-            ln = cast()
+            ln, _ = cast()
             mm, _, _ = read_cast(ln)
             rec["songs"].append({"lines": ln, "seed": secrets.randbits(32),
                                  "file": f"{s + 1:02d}_ngu_que_{mm['num']:02d}_{slug(mm['name'])}.mp3"})
