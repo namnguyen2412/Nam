@@ -22,6 +22,7 @@
 - `storyboard.md`: 14 prompt Gemini Veo (8s/clip), one-shot, gắn lời và mốc thời gian.
 - `previews/bien_ru_preview.mp4`: bản xem trước dựng từ 6 ảnh (Ken Burns, chuyển cảnh mờ, glow) với nhạc gốc. Không phải video AI.
 - `previews/build_preview.py`: script ffmpeg dựng bản xem trước (`python3 previews/build_preview.py`).
+- `previews/bien_ru_preview_iphone11.mp4`: bản dọc 9:16 (1080x1920) cho iPhone 11, H.264 High 4.1, ~38 MB. Dựng lại: `python3 previews/build_preview.py --phone`.
 
 ## Mốc đoạn nhạc
 Ước theo độ to nhỏ của bản nhạc, chưa nhận dạng giọng hát:
